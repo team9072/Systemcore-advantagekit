@@ -7,6 +7,8 @@
 
 package frc.robot.subsystems.vision;
 
+import static edu.wpi.first.units.Units.*;
+
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -24,9 +26,17 @@ public class VisionConstants {
   // Robot to camera transforms
   // (Not used by Limelight, configure in web UI instead)
   public static Transform3d robotToCamera0 =
-      new Transform3d(0.2, 0.0, 0.2, new Rotation3d(0.0, -0.4, 0.0));
+      new Transform3d(
+          Inches.of(-4),
+          Inches.of(-7),
+          Inches.of(18),
+          new Rotation3d(Degrees.zero(), Degrees.of(10), Degrees.of(-18)));
   public static Transform3d robotToCamera1 =
-      new Transform3d(-0.2, 0.0, 0.2, new Rotation3d(0.0, -0.4, Math.PI));
+      new Transform3d(
+          Inches.of(-4),
+          Inches.of(7),
+          Inches.of(19.5),
+          new Rotation3d(Degrees.zero(), Degrees.of(10), Degrees.of(18)));
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
