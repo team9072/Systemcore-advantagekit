@@ -128,9 +128,9 @@ public class Vision extends SubsystemBase {
           linearStdDev *= linearStdDevMegatag2Factor;
           angularStdDev *= angularStdDevMegatag2Factor;
         }
-        if (cameraIndex < cameraStdDevFactors.length) {
-          linearStdDev *= cameraStdDevFactors[cameraIndex];
-          angularStdDev *= cameraStdDevFactors[cameraIndex];
+        if (cameraIndex < allCameras.length) {
+          linearStdDev *= allCameras[cameraIndex].stdDevFactor();
+          angularStdDev *= allCameras[cameraIndex].stdDevFactor();
         }
 
         // Send vision observation

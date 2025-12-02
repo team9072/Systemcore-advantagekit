@@ -15,28 +15,44 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 
 public class VisionConstants {
+  public static record CameraConstants(
+      /** Camera name, must match name configured on coprocessor */
+      String name,
+      /** Robot to camera transforms */
+      Transform3d robotToCamera,
+      /**
+       * Standard deviation multipliers for each camera (Adjust to trust some cameras more than
+       * others)
+       */
+      double stdDevFactor) {
+    public CameraConstants(String name, Transform3d robotToCamera) {
+      this(name, robotToCamera, 1.0);
+    }
+  }
+
   // AprilTag layout
   public static AprilTagFieldLayout aprilTagLayout =
       AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
-  // Camera names, must match names configured on coprocessor
-  public static String camera0Name = "limelight-a";
-  public static String camera1Name = "limelight-b";
+  public static final CameraConstants limelightA =
+      new CameraConstants(
+          "limelight-a",
+          new Transform3d(
+              Inches.of(-4),
+              Inches.of(7),
+              Inches.of(18),
+              new Rotation3d(Degrees.zero(), Degrees.of(-10), Degrees.of(-18))));
 
-  // Robot to camera transforms
-  // (Not used by Limelight, configure in web UI instead)
-  public static Transform3d robotToCamera0 =
-      new Transform3d(
-          Inches.of(-4),
-          Inches.of(-7),
-          Inches.of(18),
-          new Rotation3d(Degrees.zero(), Degrees.of(10), Degrees.of(-18)));
-  public static Transform3d robotToCamera1 =
-      new Transform3d(
-          Inches.of(-4),
-          Inches.of(7),
-          Inches.of(19.5),
-          new Rotation3d(Degrees.zero(), Degrees.of(10), Degrees.of(18)));
+  public static final CameraConstants limelightB =
+      new CameraConstants(
+          "limelight-b",
+          new Transform3d(
+              Inches.of(-4),
+              Inches.of(-7),
+              Inches.of(19.5),
+              new Rotation3d(Degrees.zero(), Degrees.of(-10), Degrees.of(18))));
+
+  public static final CameraConstants[] allCameras = new CameraConstants[] {limelightA, limelightB};
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
@@ -46,14 +62,6 @@ public class VisionConstants {
   // (Adjusted automatically based on distance and # of tags)
   public static double linearStdDevBaseline = 0.02; // Meters
   public static double angularStdDevBaseline = 0.06; // Radians
-
-  // Standard deviation multipliers for each camera
-  // (Adjust to trust some cameras more than others)
-  public static double[] cameraStdDevFactors =
-      new double[] {
-        1.0, // Camera 0
-        1.0 // Camera 1
-      };
 
   // Multipliers to apply for MegaTag 2 observations
   public static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve

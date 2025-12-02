@@ -64,8 +64,8 @@ public class Robot {
         vision =
             new Vision(
                 drive::addVisionMeasurement,
-                new VisionIOLimelight(VisionConstants.camera0Name, drive::getRotation),
-                new VisionIOLimelight(VisionConstants.camera1Name, drive::getRotation));
+                new VisionIOLimelight(VisionConstants.limelightA, drive::getRotation),
+                new VisionIOLimelight(VisionConstants.limelightB, drive::getRotation));
         break;
 
       case SIM:
@@ -81,10 +81,8 @@ public class Robot {
         vision =
             new Vision(
                 drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera0Name, VisionConstants.robotToCamera0, drive::getPose),
-                new VisionIOPhotonVisionSim(
-                    VisionConstants.camera1Name, VisionConstants.robotToCamera1, drive::getPose));
+                new VisionIOPhotonVisionSim(VisionConstants.limelightA, drive::getPose),
+                new VisionIOPhotonVisionSim(VisionConstants.limelightB, drive::getPose));
         break;
 
       default:

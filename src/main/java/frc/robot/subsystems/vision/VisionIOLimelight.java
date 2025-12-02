@@ -10,6 +10,7 @@ package frc.robot.subsystems.vision;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.DoubleArrayPublisher;
 import edu.wpi.first.networktables.DoubleArraySubscriber;
@@ -18,6 +19,7 @@ import edu.wpi.first.networktables.DoubleSubscriber;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.RobotState;
+import frc.robot.subsystems.vision.VisionConstants.CameraConstants;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -28,6 +30,7 @@ import java.util.function.Supplier;
 public class VisionIOLimelight implements VisionIO {
   private final Supplier<Rotation2d> rotationSupplier;
 
+  private final DoubleArrayPublisher cameraPosePublisher;
   private final DoubleArrayPublisher orientationPublisher;
   private final DoublePublisher imuModePublisher;
   private final DoublePublisher throttlePublisher;
@@ -44,9 +47,12 @@ public class VisionIOLimelight implements VisionIO {
    * @param name The configured name of the Limelight.
    * @param rotationSupplier Supplier for the current estimated rotation, used for MegaTag 2.
    */
-  public VisionIOLimelight(String name, Supplier<Rotation2d> rotationSupplier) {
-    var table = NetworkTableInstance.getDefault().getTable(name);
+  public VisionIOLimelight(CameraConstants cameraConstants, Supplier<Rotation2d> rotationSupplier) {
+    var table = NetworkTableInstance.getDefault().getTable(cameraConstants.name());
     this.rotationSupplier = rotationSupplier;
+
+    cameraPosePublisher = table.getDoubleArrayTopic("camerapose_robotspace_set").publish();
+    cameraPosePublisher.accept(makeRobotToCameraPose(cameraConstants.robotToCamera()));
 
     orientationPublisher = table.getDoubleArrayTopic("robot_orientation_set").publish();
     imuModePublisher = table.getDoubleTopic("imumode_set").publish();
@@ -162,5 +168,17 @@ public class VisionIOLimelight implements VisionIO {
             Units.degreesToRadians(rawLLArray[3]),
             Units.degreesToRadians(rawLLArray[4]),
             Units.degreesToRadians(rawLLArray[5])));
+  }
+
+  /** Creates a limeight camera pose array from a Transform3d */
+  private static double[] makeRobotToCameraPose(Transform3d pose) {
+    return new double[] {
+      pose.getX(),
+      pose.getY(),
+      pose.getZ(),
+      Units.radiansToDegrees(pose.getRotation().getX()),
+      Units.radiansToDegrees(pose.getRotation().getY()),
+      Units.radiansToDegrees(pose.getRotation().getZ()),
+    };
   }
 }
