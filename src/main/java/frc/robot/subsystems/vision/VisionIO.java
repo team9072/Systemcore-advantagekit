@@ -9,6 +9,7 @@ package frc.robot.subsystems.vision;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import frc.robot.subsystems.vision.VisionConstants.CameraConstants;
 import org.littletonrobotics.junction.AutoLog;
 
 public interface VisionIO {
@@ -38,6 +39,8 @@ public interface VisionIO {
     MEGATAG_2,
     PHOTONVISION
   }
+
+  public CameraConstants getCameraConstants();
 
   public default void updateInputs(VisionIOInputs inputs) {}
 }

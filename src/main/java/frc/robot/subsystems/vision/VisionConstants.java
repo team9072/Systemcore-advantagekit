@@ -52,8 +52,6 @@ public class VisionConstants {
               Inches.of(19.5),
               new Rotation3d(Degrees.zero(), Degrees.of(-10), Degrees.of(18))));
 
-  public static final CameraConstants[] allCameras = new CameraConstants[] {limelightA, limelightB};
-
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
   public static double maxZError = 0.75;

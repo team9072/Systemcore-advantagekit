@@ -45,7 +45,8 @@ public class Vision extends SubsystemBase {
     for (int i = 0; i < inputs.length; i++) {
       disconnectedAlerts[i] =
           new Alert(
-              "Vision camera " + Integer.toString(i) + " is disconnected.", AlertType.kWarning);
+              "Vision camera " + io[i].getCameraConstants().name() + " is disconnected.",
+              AlertType.kWarning);
     }
   }
 
@@ -62,7 +63,7 @@ public class Vision extends SubsystemBase {
   public void periodic() {
     for (int i = 0; i < io.length; i++) {
       io[i].updateInputs(inputs[i]);
-      Logger.processInputs("Vision/Camera" + Integer.toString(i), inputs[i]);
+      Logger.processInputs("Vision/" + io[i].getCameraConstants().name(), inputs[i]);
     }
 
     // Initialize logging values
@@ -128,10 +129,11 @@ public class Vision extends SubsystemBase {
           linearStdDev *= linearStdDevMegatag2Factor;
           angularStdDev *= angularStdDevMegatag2Factor;
         }
-        if (cameraIndex < allCameras.length) {
-          linearStdDev *= allCameras[cameraIndex].stdDevFactor();
-          angularStdDev *= allCameras[cameraIndex].stdDevFactor();
-        }
+
+        var cameraStdDevFactor = io[cameraIndex].getCameraConstants().stdDevFactor();
+
+        linearStdDev *= cameraStdDevFactor;
+        angularStdDev *= cameraStdDevFactor;
 
         // Send vision observation
         consumer.accept(
@@ -140,18 +142,18 @@ public class Vision extends SubsystemBase {
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
       }
 
+      String cameraLogTableName = "Vision/" + io[cameraIndex].getCameraConstants().name();
+
       // Log camera datadata
       Logger.recordOutput(
-          "Vision/Camera" + Integer.toString(cameraIndex) + "/TagPoses",
-          tagPoses.toArray(new Pose3d[tagPoses.size()]));
+          cameraLogTableName + "/TagPoses", tagPoses.toArray(new Pose3d[tagPoses.size()]));
       Logger.recordOutput(
-          "Vision/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
-          robotPoses.toArray(new Pose3d[robotPoses.size()]));
+          cameraLogTableName + "/RobotPoses", robotPoses.toArray(new Pose3d[robotPoses.size()]));
       Logger.recordOutput(
-          "Vision/Camera" + Integer.toString(cameraIndex) + "/RobotPosesAccepted",
+          cameraLogTableName + "/RobotPosesAccepted",
           robotPosesAccepted.toArray(new Pose3d[robotPosesAccepted.size()]));
       Logger.recordOutput(
-          "Vision/Camera" + Integer.toString(cameraIndex) + "/RobotPosesRejected",
+          cameraLogTableName + "/RobotPosesRejected",
           robotPosesRejected.toArray(new Pose3d[robotPosesRejected.size()]));
       allTagPoses.addAll(tagPoses);
       allRobotPoses.addAll(robotPoses);

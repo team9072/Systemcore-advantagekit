@@ -28,6 +28,7 @@ import java.util.function.Supplier;
 
 /** IO implementation for real Limelight hardware. */
 public class VisionIOLimelight implements VisionIO {
+  private final CameraConstants cameraConstants;
   private final Supplier<Rotation2d> rotationSupplier;
 
   private final DoubleArrayPublisher cameraPosePublisher;
@@ -49,6 +50,7 @@ public class VisionIOLimelight implements VisionIO {
    */
   public VisionIOLimelight(CameraConstants cameraConstants, Supplier<Rotation2d> rotationSupplier) {
     var table = NetworkTableInstance.getDefault().getTable(cameraConstants.name());
+    this.cameraConstants = cameraConstants;
     this.rotationSupplier = rotationSupplier;
 
     cameraPosePublisher = table.getDoubleArrayTopic("camerapose_robotspace_set").publish();
@@ -64,6 +66,11 @@ public class VisionIOLimelight implements VisionIO {
     megatag1Subscriber = table.getDoubleArrayTopic("botpose_wpiblue").subscribe(new double[] {});
     megatag2Subscriber =
         table.getDoubleArrayTopic("botpose_orb_wpiblue").subscribe(new double[] {});
+  }
+
+  @Override
+  public CameraConstants getCameraConstants() {
+    return cameraConstants;
   }
 
   @Override

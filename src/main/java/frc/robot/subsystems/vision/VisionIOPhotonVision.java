@@ -22,7 +22,7 @@ import org.photonvision.PhotonCamera;
 /** IO implementation for real PhotonVision hardware. */
 public class VisionIOPhotonVision implements VisionIO {
   protected final PhotonCamera camera;
-  protected final Transform3d robotToCamera;
+  protected final CameraConstants cameraConstants;
 
   /**
    * Creates a new VisionIOPhotonVision.
@@ -32,7 +32,12 @@ public class VisionIOPhotonVision implements VisionIO {
    */
   public VisionIOPhotonVision(CameraConstants cameraConstants) {
     camera = new PhotonCamera(cameraConstants.name());
-    this.robotToCamera = cameraConstants.robotToCamera();
+    this.cameraConstants = cameraConstants;
+  }
+
+  @Override
+  public CameraConstants getCameraConstants() {
+    return cameraConstants;
   }
 
   @Override
@@ -59,7 +64,7 @@ public class VisionIOPhotonVision implements VisionIO {
 
         // Calculate robot pose
         Transform3d fieldToCamera = multitagResult.estimatedPose.best;
-        Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
+        Transform3d fieldToRobot = fieldToCamera.plus(cameraConstants.robotToCamera().inverse());
         Pose3d robotPose = new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
 
         // Calculate average tag distance
@@ -91,7 +96,7 @@ public class VisionIOPhotonVision implements VisionIO {
               new Transform3d(tagPose.get().getTranslation(), tagPose.get().getRotation());
           Transform3d cameraToTarget = target.bestCameraToTarget;
           Transform3d fieldToCamera = fieldToTarget.plus(cameraToTarget.inverse());
-          Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
+          Transform3d fieldToRobot = fieldToCamera.plus(cameraConstants.robotToCamera().inverse());
           Pose3d robotPose = new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
 
           // Add tag ID
