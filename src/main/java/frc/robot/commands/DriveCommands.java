@@ -37,7 +37,7 @@ public class DriveCommands {
   private static final double ANGLE_MAX_VELOCITY = 8.0;
   private static final double ANGLE_MAX_ACCELERATION = 20.0;
   private static final double FF_START_DELAY = 2.0; // Secs
-  private static final double FF_RAMP_RATE = 0.1; // Volts/Sec
+  private static final double FF_RAMP_RATE = 5; // Amps/Sec
   private static final double WHEEL_RADIUS_MAX_VELOCITY = 0.25; // Rad/Sec
   private static final double WHEEL_RADIUS_RAMP_RATE = 0.05; // Rad/Sec^2
 
@@ -205,9 +205,13 @@ public class DriveCommands {
                   double kV = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
 
                   NumberFormat formatter = new DecimalFormat("#0.00000");
-                  System.out.println("********** Drive FF Characterization Results **********");
-                  System.out.println("\tkS: " + formatter.format(kS));
-                  System.out.println("\tkV: " + formatter.format(kV));
+                  DriverStation.reportWarning(
+                      "********** Drive FF Characterization Results **********"
+                          + "\n\tkS: "
+                          + formatter.format(kS)
+                          + "\n\tkV: "
+                          + formatter.format(kV),
+                      false);
                 }));
   }
 
@@ -265,18 +269,20 @@ public class DriveCommands {
                       double wheelRadius = (state.gyroDelta * Drive.DRIVE_BASE_RADIUS) / wheelDelta;
 
                       NumberFormat formatter = new DecimalFormat("#0.000");
-                      System.out.println(
-                          "********** Wheel Radius Characterization Results **********");
-                      System.out.println(
-                          "\tWheel Delta: " + formatter.format(wheelDelta) + " radians");
-                      System.out.println(
-                          "\tGyro Delta: " + formatter.format(state.gyroDelta) + " radians");
-                      System.out.println(
-                          "\tWheel Radius: "
+                      DriverStation.reportWarning(
+                          "********** Wheel Radius Characterization Results **********"
+                              + "\n\tWheel Delta: "
+                              + formatter.format(wheelDelta)
+                              + " radians"
+                              + "\n\tGyro Delta: "
+                              + formatter.format(state.gyroDelta)
+                              + " radians"
+                              + "\tWheel Radius: "
                               + formatter.format(wheelRadius)
                               + " meters, "
                               + formatter.format(Units.metersToInches(wheelRadius))
-                              + " inches");
+                              + " inches",
+                          false);
                     })));
   }
 
