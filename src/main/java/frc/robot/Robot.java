@@ -26,9 +26,11 @@ import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.vision.Vision;
 import frc.robot.subsystems.vision.VisionConstants;
-import frc.robot.subsystems.vision.VisionIOLimelight;
-import frc.robot.subsystems.vision.VisionIOPhotonVisionSim;
-import frc.robot.subsystems.vision.VisionIOReplay;
+import frc.robot.subsystems.vision.apriltag.ApriltagCameras;
+import frc.robot.subsystems.vision.apriltag.ApriltagIOLimelight;
+import frc.robot.subsystems.vision.apriltag.ApriltagIOPhotonVisionSim;
+import frc.robot.subsystems.vision.apriltag.ApriltagIONull;
+
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
@@ -63,9 +65,11 @@ public class Robot {
 
         vision =
             new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOLimelight(VisionConstants.limelightA, drive::getRotation),
-                new VisionIOLimelight(VisionConstants.limelightB, drive::getRotation));
+                new ApriltagCameras(
+                    new ApriltagIOLimelight(VisionConstants.limelightA, drive::getRotation),
+                    new ApriltagIOLimelight(VisionConstants.limelightB, drive::getRotation)),
+                    drive::addVisionMeasurement
+                );
         break;
 
       case SIM:
@@ -80,9 +84,11 @@ public class Robot {
 
         vision =
             new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOPhotonVisionSim(VisionConstants.limelightA, drive::getPose),
-                new VisionIOPhotonVisionSim(VisionConstants.limelightB, drive::getPose));
+                new ApriltagCameras(
+                    new ApriltagIOPhotonVisionSim(VisionConstants.limelightA, drive::getPose),
+                    new ApriltagIOPhotonVisionSim(VisionConstants.limelightB, drive::getPose)),
+                    drive::addVisionMeasurement
+                );
         break;
 
       default:
@@ -97,9 +103,11 @@ public class Robot {
 
         vision =
             new Vision(
-                drive::addVisionMeasurement,
-                new VisionIOReplay(VisionConstants.limelightA),
-                new VisionIOReplay(VisionConstants.limelightB));
+                new ApriltagCameras(
+                    new ApriltagIONull(VisionConstants.limelightA),
+                    new ApriltagIONull(VisionConstants.limelightB)),
+                    drive::addVisionMeasurement
+                );
         break;
     }
 

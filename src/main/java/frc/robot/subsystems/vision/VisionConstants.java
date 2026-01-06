@@ -15,6 +15,17 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 
 public class VisionConstants {
+  public static enum CameraPipelines {
+    AprilTag(0),
+    Detection(1);
+
+    public final int pipelineIndex;
+
+    CameraPipelines(int pipelineIndex) {
+      this.pipelineIndex = pipelineIndex;
+    }
+  }
+
   public static record CameraConstants(
       /** Camera name, must match name configured on coprocessor */
       String name,
@@ -39,18 +50,18 @@ public class VisionConstants {
           "limelight-a",
           new Transform3d(
               Inches.of(-4),
-              Inches.of(7),
-              Inches.of(18),
-              new Rotation3d(Degrees.zero(), Degrees.of(-10), Degrees.of(-18))));
+              Inches.of(1.5),
+              Inches.of(17),
+              new Rotation3d(Degrees.zero(), Degrees.of(10), Degrees.of(-18))));
 
   public static final CameraConstants limelightB =
       new CameraConstants(
           "limelight-b",
           new Transform3d(
               Inches.of(-4),
-              Inches.of(-7),
-              Inches.of(19.5),
-              new Rotation3d(Degrees.zero(), Degrees.of(-10), Degrees.of(18))));
+              Inches.of(-1.5),
+              Inches.of(17),
+              new Rotation3d(Degrees.zero(), Degrees.of(10), Degrees.of(18))));
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.3;
