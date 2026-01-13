@@ -16,6 +16,9 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class Constants {
   public static final Mode simMode = Mode.SIM;
+  // Robot to simulate when using Mode.SIM
+  public static final RobotId simRobot = RobotId.defaultRobot();
+
   public static final Mode currentMode = RobotBase.isReal() ? Mode.REAL : simMode;
 
   public static enum Mode {

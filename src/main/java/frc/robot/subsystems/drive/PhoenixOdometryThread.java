@@ -12,7 +12,7 @@ import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.RobotController;
-import frc.robot.generated.TunerConstants;
+import frc.robot.generated.systemcorechassis.TunerConstantsSystemcoreChassis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
@@ -30,6 +30,8 @@ import java.util.function.DoubleSupplier;
  * time synchronization.
  */
 public class PhoenixOdometryThread extends Thread {
+  private final double odometryFrequency;
+
   private final Lock signalsLock =
       new ReentrantLock(); // Prevents conflicts when registering signals
   private BaseStatusSignal[] phoenixSignals = new BaseStatusSignal[0];
@@ -39,17 +41,19 @@ public class PhoenixOdometryThread extends Thread {
   private final List<Queue<Double>> timestampQueues = new ArrayList<>();
 
   private static boolean isCANFD =
-      new CANBus(TunerConstants.DrivetrainConstants.CANBusName).isNetworkFD();
+      new CANBus(TunerConstantsSystemcoreChassis.DrivetrainConstants.CANBusName).isNetworkFD();
   private static PhoenixOdometryThread instance = null;
 
-  public static PhoenixOdometryThread getInstance() {
+  public static PhoenixOdometryThread getInstance(double odometryFrequency) {
     if (instance == null) {
-      instance = new PhoenixOdometryThread();
+      instance = new PhoenixOdometryThread(odometryFrequency);
     }
     return instance;
   }
 
-  private PhoenixOdometryThread() {
+  private PhoenixOdometryThread(double odometryFrequency) {
+    this.odometryFrequency = odometryFrequency;
+
     setName("PhoenixOdometryThread");
     setDaemon(true);
   }
@@ -113,12 +117,12 @@ public class PhoenixOdometryThread extends Thread {
       signalsLock.lock();
       try {
         if (isCANFD && phoenixSignals.length > 0) {
-          BaseStatusSignal.waitForAll(2.0 / Drive.ODOMETRY_FREQUENCY, phoenixSignals);
+          BaseStatusSignal.waitForAll(2.0 / odometryFrequency, phoenixSignals);
         } else {
           // "waitForAll" does not support blocking on multiple signals with a bus
           // that is not CAN FD, regardless of Pro licensing. No reasoning for this
           // behavior is provided by the documentation.
-          Thread.sleep((long) (1000.0 / Drive.ODOMETRY_FREQUENCY));
+          Thread.sleep((long) (1000.0 / odometryFrequency));
           if (phoenixSignals.length > 0) BaseStatusSignal.refreshAll(phoenixSignals);
         }
       } catch (InterruptedException e) {
